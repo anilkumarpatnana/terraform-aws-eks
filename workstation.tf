@@ -61,3 +61,4 @@ resource "aws_iam_instance_profile" "main" {
   name = "workstation-profile"
   role = aws_iam_role.main.name
 }
+
