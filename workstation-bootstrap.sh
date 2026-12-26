@@ -30,6 +30,10 @@ echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
 install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
 rm -f kubectl kubectl.sha256
 
+# Installing aws session manager 
+sudo dnf install -y https://s3.amazonaws.com/ec2-downloads-windows/SSMAgent/latest/linux_amd64/amazon-ssm-agent.rpm
+sudo systemctl enable --now amazon-ssm-agent
+
 # Ensure /usr/local/bin is in PATH for root
 export PATH="/usr/local/bin:$PATH"
 
