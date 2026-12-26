@@ -15,12 +15,10 @@ resource "aws_eks_cluster" "roboshop" {
     ]
   }
 
-  # Ensure that IAM Role permissions are created before and deleted
-  # after EKS Cluster handling. Otherwise, EKS will not be able to
-  # properly delete EKS managed EC2 infrastructure such as Security Groups.
   depends_on = [
     aws_iam_role_policy_attachment.cluster_AmazonEKSClusterPolicy,
   ]
+
 }
 
 resource "aws_iam_role" "cluster" {
@@ -88,25 +86,35 @@ policy_arn = "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"
 
 }
 
+resource "aws_launch_template" "node_group_1" {
+  name_prefix = "roboshop-node-group-1-instance"
 
+tag_specifications {
+    resource_type = "instance"
+    tags = {
+      Name = "roboshop-eks-worker-node"
+    }
+  }
+  
+}
 resource "aws_eks_node_group" "node_group_1" {
   cluster_name    = aws_eks_cluster.roboshop.name
   node_group_name = "group-1"
   node_role_arn   = aws_iam_role.nodegroup.arn
   subnet_ids      = ["subnet-0e8823b57ce38e7c4","subnet-04520b776377f622b"]
+  capacity_type = "SPOT"
+  instance_types = [ "m5.large", "m5a.large", "c5.large", "c5a.large", "r5.large"] 
+  launch_template {
+  id = aws_launch_template.node_group_1.id
+  version = aws_launch_template.node_group_1.latest_version
+  }
 
-  scaling_config {
-    desired_size = 1
+scaling_config {
+    desired_size = 2
     max_size     = 2
     min_size     = 1
   }
-
-  update_config {
-    max_unavailable = 1
-  }
-
-  # Ensure that IAM Role permissions are created before and deleted after EKS Node Group handling.
-  # Otherwise, EKS will not be able to properly delete EC2 Instances and Elastic Network Interfaces.
+  
   depends_on = [
 
     aws_iam_role.nodegroup,
@@ -114,5 +122,28 @@ resource "aws_eks_node_group" "node_group_1" {
     aws_iam_role_policy_attachment.ecr,
     aws_iam_role_policy_attachment.cni
   ]
+
+  tags = {
+    Name = "node-group-1"
+  }
+}
+
+
+# 1. Register your workstation IAM role with the EKS cluster
+resource "aws_eks_access_entry" "workstation" {
+  cluster_name  = aws_eks_cluster.roboshop.name
+  principal_arn = aws_iam_role.main.arn
+  type          = "STANDARD"
+}
+
+# 2. Attach the cluster-admin EKS access policy to that entry
+resource "aws_eks_access_policy_association" "workstation_admin" {
+  cluster_name  = aws_eks_cluster.roboshop.name
+  principal_arn = aws_eks_access_entry.workstation.principal_arn
+  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+
+  access_scope {
+    type = "cluster"
+  }
 }
 

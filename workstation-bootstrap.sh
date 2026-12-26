@@ -15,9 +15,7 @@ PLATFORM="$(uname -s)_${ARCH}"
 curl -sLO "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_${PLATFORM}.tar.gz"
 
 # Verify checksum
-curl -sL "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_checksums.txt" \
-  | grep "eksctl_${PLATFORM}.tar.gz$" \
-  | sha256sum --check
+curl -sL "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_checksums.txt" | grep "eksctl_${PLATFORM}.tar.gz$" | sha256sum --check
 
 tar -xzf "eksctl_${PLATFORM}.tar.gz" -C /tmp && rm -f "eksctl_${PLATFORM}.tar.gz"
 install -m 0755 /tmp/eksctl /usr/local/bin/eksctl && rm -f /tmp/eksctl
@@ -31,8 +29,8 @@ install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
 rm -f kubectl kubectl.sha256
 
 # Installing aws session manager 
-sudo dnf install -y https://s3.amazonaws.com/ec2-downloads-windows/SSMAgent/latest/linux_amd64/amazon-ssm-agent.rpm
-sudo systemctl enable --now amazon-ssm-agent
+dnf install -y https://s3.amazonaws.com/ec2-downloads-windows/SSMAgent/latest/linux_amd64/amazon-ssm-agent.rpm
+systemctl enable --now amazon-ssm-agent
 
 # Ensure /usr/local/bin is in PATH for root
 export PATH="/usr/local/bin:$PATH"

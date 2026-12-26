@@ -1,6 +1,6 @@
 resource "terraform_data" "workstation_bootstrap" {
 
-triggers_replace = [module.workstation.public_ip]
+triggers_replace = [module.workstation.instance_id]
 
 provisioner "file" {
 
@@ -17,12 +17,10 @@ connection {
 }
 
 provisioner "remote-exec" {
-  
-    inline = [
-      "chmod +x /tmp/workstation-bootstrap.sh",
-      "sudo bash /tmp/workstation-bootstrap.sh"
-    ]
-
-}
-  
+  inline = [
+    "sed -i 's/\\r$//' /tmp/workstation-bootstrap.sh",
+    "chmod +x /tmp/workstation-bootstrap.sh",
+    "sudo bash /tmp/workstation-bootstrap.sh"
+  ]
+}  
 }
