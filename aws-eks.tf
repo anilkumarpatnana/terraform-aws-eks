@@ -86,6 +86,24 @@ policy_arn = "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"
 
 }
 
+resource "aws_iam_role_policy_attachment" "ebscsidriver" {
+
+role = aws_iam_role.nodegroup.name
+policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
+
+}
+
+resource "aws_iam_role_policy_attachment" "efscsidriver" {
+
+role = aws_iam_role.nodegroup.name
+policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEFSCSIDriverPolicy"
+
+}
+
+
+
+
+
 resource "aws_launch_template" "node_group_1" {
   name_prefix = "roboshop-node-group-1-instance"
 
