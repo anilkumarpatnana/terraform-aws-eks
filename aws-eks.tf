@@ -62,6 +62,7 @@ resource "aws_iam_role" "nodegroup" {
         }
       },
     ]
+    
   })
 }
 
@@ -107,6 +108,12 @@ policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEFSCSIDriverPolicy"
 resource "aws_launch_template" "node_group_1" {
   name_prefix = "roboshop-node-group-1-instance"
 
+  metadata_options {
+  http_endpoint               = "enabled"
+  http_tokens                 = "required"
+  http_put_response_hop_limit = 2
+}
+
 tag_specifications {
     resource_type = "instance"
     tags = {
@@ -126,6 +133,8 @@ resource "aws_eks_node_group" "node_group_1" {
   id = aws_launch_template.node_group_1.id
   version = aws_launch_template.node_group_1.latest_version
   }
+
+  
 
 scaling_config {
     desired_size = 2
